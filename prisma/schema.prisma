@@ -1,0 +1,200 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("MONGODB_URI")
+}
+
+type OrderItem {
+  product   String? @db.ObjectId
+  name      String
+  quantity  Int
+  unitPrice Float
+  total     Float
+}
+
+model Admin {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  email        String   @unique
+  passwordHash String
+  name         String?
+  role         String   @default("admin")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("admins")
+}
+
+model Category {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  slug        String?   @unique
+  description String?
+  sortOrder   Int       @default(0)
+  active      Boolean   @default(true)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("categories")
+}
+
+model Product {
+  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
+  name                  String
+  description           String?
+  categoryId            String    @map("category") @db.ObjectId
+  category              Category  @relation(fields: [categoryId], references: [id])
+  image                 String?
+  price                 Float
+  featured              Boolean   @default(false)
+  nameNeedsVerification Boolean   @default(false)
+  mrp                   Float?
+  stock                 Int       @default(0)
+  available             Boolean   @default(true)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([categoryId])
+  @@map("products")
+}
+
+model Customer {
+  id              String            @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  phone           String            @unique
+  email           String?
+  passwordHash    String?
+  emailVerifiedAt DateTime?
+  addresses       Address[]
+  orders          Order[]
+  sessions        CustomerSession[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@map("customers")
+}
+
+model Address {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  customerId String  @map("customer") @db.ObjectId
+  customer  Customer @relation(fields: [customerId], references: [id])
+  label     String?
+  line1     String
+  line2     String?
+  city      String
+  pincode   String
+  landmark  String?
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+  @@map("addresses")
+}
+
+model Order {
+  id            String      @id @default(auto()) @map("_id") @db.ObjectId
+  orderId       String?     @unique
+  customerId    String?     @map("customer") @db.ObjectId
+  customer      Customer?   @relation(fields: [customerId], references: [id])
+  customerName  String?
+  phone         String?
+  email         String?
+  instructions  String?
+  accountOwnershipVerified Boolean @default(false)
+  items         OrderItem[]
+  subtotal      Float?
+  discount      Float?
+  deliveryFee   Float?
+  total         Float?
+  couponCode    String?
+  fulfillment   String?
+  address       Json?
+  paymentMethod String?
+  paymentStatus String      @default("pending")
+  status        String      @default("placed")
+  whatsappSentAt DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([customerId])
+  @@index([phone])
+  @@map("orders")
+}
+
+model Coupon {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  code        String?   @unique
+  kind        String?
+  value       Float?
+  minOrder    Float     @default(0)
+  maxDiscount Float?
+  startsAt    DateTime?
+  endsAt      DateTime?
+  usageLimit  Int?
+  usedCount   Int       @default(0)
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("coupons")
+}
+
+model Combo {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String?
+  description String?
+  image     String?
+  productIds String[] @db.ObjectId
+  price     Float?
+  available Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("combos")
+}
+
+model Settings {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  key       String?  @unique
+  value     Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("settings")
+}
+
+model OtpChallenge {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  phone      String
+  email      String
+  purpose    String   @default("login")
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int      @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([phone])
+  @@map("otpchallenges")
+}
+
+model CustomerSession {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  customerId String    @map("customer") @db.ObjectId
+  customer   Customer  @relation(fields: [customerId], references: [id])
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  userAgent  String?
+  lastSeenAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([customerId])
+  @@map("customersessions")
+}

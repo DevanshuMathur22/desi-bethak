@@ -1,35 +1,46 @@
 import { connection, NextResponse } from 'next/server';
-import { connectDB } from '@/lib/db';
-import { Category, Combo, Product, Settings } from '@/lib/models';
+import { prisma } from '@/lib/prisma';
 import { initialMenu, menuCategories } from '@/lib/initial-menu';
-
-async function seedVerifiedMenuOnce() {
-  const marker = await Settings.findOne({ key: 'initial-menu-seeded' }).lean();
-  if (marker) return;
-  const [categoryCount, productCount] = await Promise.all([Category.countDocuments(), Product.countDocuments()]);
-  if (categoryCount === 0 && productCount === 0) {
-    await Category.insertMany(menuCategories.map(({ _id, ...category }) => ({ _id, ...category })));
-    const priced = initialMenu.filter(item => item.price !== null).map(({ _id, category, price, nameNeedsVerification, featured, ...item }) => ({
-      _id, ...item, category: category._id, price, featured: Boolean(featured), nameNeedsVerification: Boolean(nameNeedsVerification), stock: 999, available: true
-    }));
-    await Product.insertMany(priced);
-  }
-  await Settings.updateOne({ key: 'initial-menu-seeded' }, { $set: { value: true } }, { upsert: true });
-}
 
 export async function GET() {
   await connection();
+
   try {
-    await connectDB();
-    await seedVerifiedMenuOnce();
+
     const [categories, products, combos] = await Promise.all([
-      Category.find({ active: true }).sort('sortOrder').lean(),
-      Product.find({ available: true }).populate('category', 'name slug').lean(),
-      Combo.find({ available: true }).populate('productIds').lean()
+      prisma.category.findMany({
+        where: { active: true },
+        orderBy: { sortOrder: 'asc' }
+      }),
+      prisma.product.findMany({
+        where: { available: true },
+        include: { category: { select: { name: true, slug: true } } }
+      }),
+      prisma.combo.findMany({ where: { available: true } })
     ]);
+
+    const comboProductIds = [...new Set(combos.flatMap(combo => combo.productIds))];
+    const comboProducts = comboProductIds.length
+      ? await prisma.product.findMany({ where: { id: { in: comboProductIds } } })
+      : [];
+    const productMap = new Map(comboProducts.map(product => [product.id, product]));
+    const populatedCombos = combos.map(combo => ({
+      ...combo,
+      productIds: combo.productIds.map(id => productMap.get(id)).filter(Boolean)
+    }));
+
     const unpriced = initialMenu.filter(item => item.price === null);
-    return NextResponse.json({ categories, products: [...products, ...unpriced], combos });
+
+    return NextResponse.json({
+      categories,
+      products: [...products, ...unpriced],
+      combos: populatedCombos
+    });
   } catch {
-    return NextResponse.json({ categories: menuCategories, products: initialMenu, combos: [] });
+    return NextResponse.json({
+      categories: menuCategories,
+      products: initialMenu,
+      combos: []
+    });
   }
 }
