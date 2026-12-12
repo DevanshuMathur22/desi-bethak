@@ -5,7 +5,12 @@ import { getCustomerSession } from '@/lib/customer-auth/session';
 export async function GET(req: NextRequest) {
   try {
     const auth = await getCustomerSession(req);
-    if (!auth) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    if (!auth) {
+      if (req.nextUrl.searchParams.get('optional') === '1') {
+        return NextResponse.json({ authenticated: false, customer: null, addresses: [], orders: [] });
+      }
+      return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    }
 
     const customerId = auth.customer._id;
     const [addresses, orders] = await Promise.all([
@@ -18,6 +23,7 @@ export async function GET(req: NextRequest) {
     ]);
 
     return NextResponse.json({
+      authenticated: true,
       customer: {
         id: String(customerId),
         name: auth.customer.name,

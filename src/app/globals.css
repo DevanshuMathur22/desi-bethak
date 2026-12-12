@@ -234,11 +234,18 @@ button { cursor: pointer; }
   .formSection,.orderSummary { padding: 19px; }
   .loginCard { padding: 27px 22px; }
   .adminPage { display: block; }
-  .adminSidebar { position: static; height: auto; padding: 17px; }
-  .adminSidebar .brand { margin-bottom: 18px; }
-  .adminNavLabel { margin-top: 8px; }
-  .adminSidebar>button { min-height: 40px; }
-  .adminSidebar .logoutButton { margin-top: 12px; }
+  .adminSidebar { position: static; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px 8px; height: auto; padding: 16px; }
+  .adminSidebar .brand { grid-column: 1/-1; margin-bottom: 8px; }
+  .adminNavLabel { grid-column: 1/-1; margin: 5px 4px; }
+  .adminSidebar>button { min-width: 0; min-height: 42px; margin: 0; padding: 0 10px; }
+  .adminSidebar .logoutButton { grid-column: 1/-1; margin-top: 5px; }
+  .adminMain { padding: 22px 14px; }
+  .adminTop { gap: 12px; margin-bottom: 22px; }
+  .adminTop h1 { overflow-wrap: anywhere; }
+  .adminPanel { min-width: 0; overflow: hidden; }
+  .tableWrap { max-width: 100%; overscroll-behavior-x: contain; }
+  .statCard { min-width: 0; padding: 15px; }
+  .categoryList>div { min-width: 0; }
   .adminMain { padding: 25px 15px; }
   .adminTop { align-items: flex-start; flex-direction: column; }
   .adminTop h1 { font-size: 25px; }

@@ -23,7 +23,7 @@ export async function issueCustomerSession(customerId: string, userAgent: string
 
 export async function getCustomerSession(req: NextRequest) {
   const token = req.cookies.get(COOKIE)?.value;
-  if (!token) return null;
+  if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   await connectDB();
   const session = await CustomerSession.findOne({
     tokenHash: hash(token),
@@ -31,8 +31,19 @@ export async function getCustomerSession(req: NextRequest) {
     expiresAt: { $gt: new Date() }
   }).lean();
   if (!session) return null;
-  const customer = await Customer.findById(session.customer).select('_id name phone email emailVerifiedAt').lean();
-  return customer ? { customer, session } : null;
+  const customer = await Customer.findById(session.customer)
+    .select('_id name phone email emailVerifiedAt')
+    .lean();
+
+  if (!customer?.emailVerifiedAt) {
+    await CustomerSession.updateOne(
+      { _id: session._id, revokedAt: { $exists: false } },
+      { $set: { revokedAt: new Date() } }
+    );
+    return null;
+  }
+
+  return { customer, session };
 }
 
 export async function revokeCustomerSession(req: NextRequest) {

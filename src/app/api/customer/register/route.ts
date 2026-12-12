@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isSameOriginRequest } from '@/lib/customer-auth/origin';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { connectDB } from '@/lib/db';
 import { Customer } from '@/lib/models';
+import { consumeCustomerAuthLimit } from '@/lib/customer-auth/rate-limit';
 
 const schema = z.object({
   name: z.string().trim().min(2).max(80),
@@ -21,6 +23,10 @@ function normalizePhone(value: string) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!isSameOriginRequest(req)) {
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
+  }
+
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Invalid registration details.' }, { status: 400 });
@@ -35,6 +41,22 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const [phoneLimit, emailLimit] = await Promise.all([
+      consumeCustomerAuthLimit('register-phone', phone, 3, 60 * 60 * 1000),
+      consumeCustomerAuthLimit('register-email', email, 3, 60 * 60 * 1000)
+    ]);
+
+    if (!phoneLimit.allowed || !emailLimit.allowed) {
+      const retryAfter = Math.max(
+        phoneLimit.allowed ? 0 : phoneLimit.retryAfterSeconds,
+        emailLimit.allowed ? 0 : emailLimit.retryAfterSeconds
+      );
+      return NextResponse.json(
+        { error: 'Too many registration attempts. Try again later.' },
+        { status: 429, headers: { 'Retry-After': String(retryAfter) } }
+      );
+    }
+
     await connectDB();
 
     if (await Customer.exists({ phone })) {

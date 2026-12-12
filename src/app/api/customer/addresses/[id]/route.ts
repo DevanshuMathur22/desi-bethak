@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isSameOriginRequest } from '@/lib/customer-auth/origin';
 import { z } from 'zod';
 import { Address, Customer } from '@/lib/models';
 import { getCustomerSession } from '@/lib/customer-auth/session';
@@ -16,6 +17,10 @@ const schema = z.object({
 type Context = { params: Promise<{ id: string }> };
 
 export async function PATCH(req: NextRequest, { params }: Context) {
+  if (!isSameOriginRequest(req)) {
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
+  }
+
   try {
     const auth = await getCustomerSession(req);
     if (!auth) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
@@ -42,6 +47,10 @@ export async function PATCH(req: NextRequest, { params }: Context) {
 }
 
 export async function DELETE(req: NextRequest, { params }: Context) {
+  if (!isSameOriginRequest(req)) {
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
+  }
+
   try {
     const auth = await getCustomerSession(req);
     if (!auth) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Clock3, Heart, MapPin, Menu, Minus, Phone, Plus, Search, ShoppingBag, Sparkles, Trash2, X } from 'lucide-react';
 import { useCart, type Item } from '@/components/CartProvider';
 
-type MenuResponse = { products?: Item[] };
+type MenuResponse = { products?: (Item & { id?: string })[] };
 
 export function Navbar() {
   const { items, count, subtotal, add, set } = useCart();
@@ -51,7 +51,7 @@ export function Navbar() {
         const response = await fetch('/api/menu');
         if (!response.ok) return;
         const data: MenuResponse = await response.json();
-        setProducts((data.products || []).filter(p => p.name.toLowerCase().includes(query.toLowerCase())).slice(0, 6));
+        setProducts((data.products || []).map(p => ({ ...p, _id: p._id || p.id || p.name })).filter(p => p.name.toLowerCase().includes(query.toLowerCase())).slice(0, 6));
       } catch {
         setProducts([]);
       }
@@ -84,7 +84,7 @@ export function Navbar() {
   return (
     <>
       <header className={`sticky top-0 z-50 border-b transition-all duration-500 ${scrolled ? "border-[#202622]/10 bg-[#F0EBDD]/80 text-[#202622] shadow-[0_8px_30px_rgba(20,45,37,.10)] backdrop-blur-2xl" : "border-white/10 bg-[#090B09]/95 text-[#F0EBDD] shadow-[0_8px_35px_rgba(0,0,0,.3)] backdrop-blur-2xl"}`}>
-        <div className="mx-auto grid h-[64px] max-w-[1500px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:px-10">
+        <div className="mx-auto grid h-[64px] max-w-[1500px] grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:px-10">
           <Link href="/" onClick={closeAll} className="flex shrink-0 items-center gap-2.5">
             <span className="grid size-10 place-items-center rounded-full border border-[#E5B83F]/70 bg-white/[0.04] font-serif text-[15px] font-bold tracking-tight text-[#E5B83F]">DB</span>
             <span>
@@ -93,7 +93,7 @@ export function Navbar() {
             </span>
           </Link>
 
-          <nav className="hidden items-center justify-self-center gap-7 md:flex lg:gap-9">
+          <nav className="hidden items-center justify-self-center gap-7 md:col-start-2 md:flex lg:gap-9">
             {navLinks.map(item => (
               <Link key={item.href} href={item.href} className={`group relative py-2 text-[12px] transition-colors hover:text-[#E5B83F] ${path === item.href ? 'font-semibold text-[#B18416]' : scrolled ? 'text-[#202622]' : 'text-[#F0EBDD]'}`}>
                 {item.label}
@@ -105,7 +105,7 @@ export function Navbar() {
             </a>
           </nav>
 
-          <div className="flex shrink-0 items-center justify-self-end gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center justify-self-end gap-1.5 sm:gap-2.5 md:col-start-3">
             <div className="relative">
               <button type="button" aria-label="Search dishes" onClick={() => { setSearchOpen(!searchOpen); setCartOpen(false); setFavoritesOpen(false); }} className={`grid size-9 place-items-center rounded-full border transition sm:size-10 ${searchOpen ? 'border-[#E5B83F] bg-[#E5B83F] text-[#142D25]' : scrolled ? 'border-[#202622]/20 bg-[#202622]/[0.04] text-[#202622] hover:border-[#B18416] hover:bg-[#E5B83F] hover:text-[#142D25]' : 'border-white/15 bg-white/[0.05] text-[#F0EBDD] hover:border-[#E5B83F] hover:bg-[#E5B83F] hover:text-[#142D25]'}`}>
                 <Search size={16}/>
@@ -173,12 +173,12 @@ export function Navbar() {
                           <p className="truncate text-xs text-white">{entry.product.name}</p>
                           <p className="mt-1 text-[10px] text-[#E5B83F]">₹{(entry.product.price || 0) * entry.quantity}</p>
                         </div>
-                        <div className="flex items-center gap-2 rounded-full border border-white/15 px-2 py-1">
-                          <button type="button" aria-label="Decrease quantity" onClick={() => set(id, entry.quantity - 1)}><Minus size={12}/></button>
-                          <span className="min-w-3 text-center text-[10px]">{entry.quantity}</span>
-                          <button type="button" aria-label="Increase quantity" onClick={() => set(id, entry.quantity + 1)}><Plus size={12}/></button>
+                        <div className="flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-2 py-1 text-[#F0EBDD]">
+                          <button type="button" aria-label="Decrease quantity" onClick={() => set(id, entry.quantity - 1)} className="grid size-7 place-items-center rounded-full text-[#F0EBDD] hover:bg-white/10"><Minus size={14}/></button>
+                          <span className="min-w-4 text-center text-xs font-semibold text-[#F0EBDD]">{entry.quantity}</span>
+                          <button type="button" aria-label="Increase quantity" onClick={() => set(id, entry.quantity + 1)} className="grid size-7 place-items-center rounded-full text-[#F0EBDD] hover:bg-white/10"><Plus size={14}/></button>
                         </div>
-                        <button type="button" aria-label="Remove item" onClick={() => set(id, 0)} className="text-white/40 hover:text-red-300"><Trash2 size={14}/></button>
+                        <button type="button" aria-label="Remove item" onClick={() => set(id, 0)} className="grid size-8 place-items-center rounded-full text-red-300 hover:bg-red-400/10 hover:text-red-200"><Trash2 size={16}/></button>
                       </div>
                     ))}
                   </div>
@@ -207,7 +207,7 @@ export function Navbar() {
       </header>
 
       {menuOpen && (
-        <div className="fixed inset-x-0 top-[72px] z-40 max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-white/10 bg-[#090B09]/95 px-5 pb-8 pt-5 text-[#F0EBDD] shadow-2xl backdrop-blur-2xl md:hidden">
+        <div className="fixed inset-x-0 top-16 z-40 max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-white/10 bg-[#090B09]/95 px-5 pb-8 pt-5 text-[#F0EBDD] shadow-2xl backdrop-blur-2xl md:hidden">
           <p className="mb-4 text-[9px] font-semibold tracking-[.2em] text-[#E5B83F]">WELCOME TO DESI BETHAK</p>
           {navLinks.map(item => (
             <Link key={item.href} href={item.href} onClick={closeAll} className="flex min-h-14 items-center justify-between border-b border-white/10 font-serif text-[20px] transition hover:text-[#E5B83F]">{item.label}<ArrowRight size={17} className="text-[#E5B83F]"/></Link>

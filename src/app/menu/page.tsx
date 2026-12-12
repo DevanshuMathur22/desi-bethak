@@ -25,7 +25,7 @@ export default function MenuPage() {
         return r.json();
       })
       .then(d => {
-        setProducts(d.products);
+        setProducts(d.products.map((p: Item & { id?: string }) => ({ ...p, _id: p._id || p.id || p.name })));
         setCats(d.categories);
       })
       .catch(() => setError('Our menu is taking a little break. Please try again soon.'))
@@ -74,11 +74,11 @@ export default function MenuPage() {
         </div>
 
         {!isOverview && (
-          <div className="sticky top-[72px] z-30 -mx-4 mb-6 border-y border-[#789184]/40 bg-[#142D25]/95 px-4 py-3 backdrop-blur-md md:mx-0 md:rounded-md md:border md:px-3">
+          <div className="sticky top-16 z-30 lg:top-[72px] -mx-4 mb-6 border-y border-[#789184]/40 bg-[#142D25]/95 px-4 py-3 backdrop-blur-md md:mx-0 md:rounded-md md:border md:px-3">
             <div className="flex snap-x gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button onClick={() => setCat('all')} className="shrink-0 rounded-full border border-[#E5B83F] bg-[#E5B83F] px-4 py-2 text-[11px] font-semibold text-[#142D25]">All categories</button>
               {cats.map(c => (
-                <button key={c._id} onClick={() => setCat(c.slug)} aria-pressed={cat === c.slug} className={`shrink-0 rounded-full border px-4 py-2 text-[11px] transition ${cat === c.slug ? 'border-[#E5B83F] bg-[#E5B83F] font-semibold text-[#142D25]' : 'border-[#789184] text-[#F0EBDD] hover:border-[#E5B83F]'}`}>
+                <button key={c.slug} onClick={() => setCat(c.slug)} aria-pressed={cat === c.slug} className={`shrink-0 rounded-full border px-4 py-2 text-[11px] transition ${cat === c.slug ? 'border-[#E5B83F] bg-[#E5B83F] font-semibold text-[#142D25]' : 'border-[#789184] text-[#F0EBDD] hover:border-[#E5B83F]'}`}>
                   {c.name}
                 </button>
               ))}
@@ -109,7 +109,7 @@ export default function MenuPage() {
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {categoryCounts.map(c => (
-                  <button key={c._id} onClick={() => setCat(c.slug)} className="group relative min-h-44 overflow-hidden rounded-md border border-[#789184] bg-[#1D4033] text-left text-[#F0EBDD] transition hover:-translate-y-1 hover:border-[#E5B83F] hover:shadow-xl sm:min-h-52">
+                  <button key={c.slug} onClick={() => setCat(c.slug)} className="group relative min-h-44 overflow-hidden rounded-md border border-[#789184] bg-[#1D4033] text-left text-[#F0EBDD] transition hover:-translate-y-1 hover:border-[#E5B83F] hover:shadow-xl sm:min-h-52">
                     {c.image ? <Image src={c.image} alt={c.name} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover transition-transform duration-500 group-hover:scale-105" /> : <div className="absolute inset-0 flex items-center justify-center text-[#E5B83F]/50"><UtensilsCrossed size={38} strokeWidth={1.2} /></div>}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#101D18] via-[#101D18]/25 to-black/5" />
                     <span className="absolute right-3 top-3 rounded-full bg-[#F0EBDD]/95 px-2.5 py-1 text-[10px] font-semibold text-[#142D25]">{c.count} dishes</span>
