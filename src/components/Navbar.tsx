@@ -20,6 +20,16 @@ export function Navbar() {
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [customerName, setCustomerName] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/customer/me?optional=1', { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (active) setCustomerName(d?.authenticated ? d.customer?.name || 'My Account' : null); })
+      .catch(() => { if (active) setCustomerName(null); });
+    return () => { active = false; };
+  }, [path]);
 
   useEffect(() => {
     const updateScroll = () => setScrolled(window.scrollY > 35);
@@ -74,7 +84,7 @@ export function Navbar() {
     { href: '/', label: 'Home' },
     { href: '/menu', label: 'Menu' },
     { href: '/#story', label: 'Our Story' },
-    { href: '/account', label: 'Account' },
+    { href: '/account', label: customerName ? 'My Account' : 'Sign In' },
   ];
 
   const favoriteProducts = products.length

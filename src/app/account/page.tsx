@@ -36,19 +36,38 @@ export default function AccountPage() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/customer/me', { cache: 'no-store' })
-      .then(async response => {
+    let inFlight = false;
+    let loaded = false;
+    async function refresh() {
+      if (!active || inFlight || document.visibilityState === 'hidden') return;
+      inFlight = true;
+      try {
+        const response = await fetch('/api/customer/me', { cache: 'no-store' });
         const result = await response.json();
         if (response.status === 401) {
           router.replace('/account/login');
-          return null;
+          return;
         }
         if (!response.ok) throw new Error(result.error || 'Unable to load your account.');
-        return result;
-      })
-      .then(result => { if (active && result) setData(result); })
-      .catch(err => { if (active) setError(err instanceof Error ? err.message : 'Unable to load your account.'); });
-    return () => { active = false; };
+        if (active) {
+          setData(result);
+          loaded = true;
+          setError('');
+        }
+      } catch (err) {
+        if (active && !loaded) setError(err instanceof Error ? err.message : 'Unable to load your account.');
+      } finally {
+        inFlight = false;
+      }
+    }
+    refresh();
+    const timer = window.setInterval(refresh, 3000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, [router]);
 
   function startEdit(address?: Address) {

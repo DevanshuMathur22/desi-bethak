@@ -1,0 +1,10 @@
+.page{min-height:70vh;background:#f0ebdd;padding:70px 24px 90px;color:#202622}
+.content{max-width:850px;margin:auto}
+.eyebrow{color:#92751e;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.page h1{font:clamp(42px,7vw,68px)/1.08 Georgia,serif;color:#142d25;margin:18px 0}
+.updated{color:#747b70;font-size:13px;margin-bottom:42px}
+.page h2{font:27px Georgia,serif;color:#1d4033;margin:34px 0 12px}
+.page p,.page li{font-size:15px;line-height:1.85;color:#50584f}
+.page ul{padding-left:22px}
+.page a{color:#1d4033;text-decoration:underline}
+@media(max-width:600px){.page{padding:48px 20px 65px}.page h2{font-size:23px}}

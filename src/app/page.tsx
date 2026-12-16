@@ -12,6 +12,8 @@ export default function Home(){const [products,setProducts]=useState<Item[]>([])
 <Link href="/">Home</Link>
 <Link href="/menu">Menu</Link>
 <Link href="/#story">Our Story</Link>
+<Link href="/privacy">Privacy Policy</Link>
+<Link href="/terms">Terms of Service</Link>
 </div>
 <div className="footerOrder">
 <small>BHUKH LAGI HAI?</small>

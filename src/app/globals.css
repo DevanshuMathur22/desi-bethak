@@ -303,3 +303,47 @@ button { cursor: pointer; }
 .formSection { padding:19px; }
 .orderSummary { order:initial; }
 }
+
+.loginPage{min-height:calc(100svh - 80px);padding:clamp(24px,5vw,64px) 18px;background:radial-gradient(ellipse at 85% 10%,#285343,var(--green) 65%)}
+.loginCard{width:min(480px,100%);min-width:0;padding:clamp(26px,5vw,44px);background:var(--sand);box-shadow:0 25px 70px rgba(0,0,0,.2)}
+.loginCard .brand{gap:14px}
+.loginCard .brandMark{width:48px;height:48px;font-size:20px}
+.loginCard .brand b{font-size:14px;letter-spacing:.13em}
+.loginCard .brand small{font-size:9px;letter-spacing:.13em}
+.loginIcon{width:54px;height:54px;margin-top:clamp(28px,5vw,42px)}
+.loginCard h1{margin:24px 0 12px;font-size:clamp(36px,6vw,52px);line-height:1.08;overflow-wrap:normal}
+.loginCard>p{margin:0 0 24px;font-size:clamp(13px,2vw,15px);line-height:1.7}
+#google-signin-button{display:flex;width:100%;min-width:0;justify-content:center;align-items:center;margin:0 auto 22px;overflow:hidden}
+#google-signin-button iframe{max-width:100%}
+.loginCard .text-center{margin:0 0 22px;font-size:11px;letter-spacing:.06em}
+.loginCard form{gap:16px;margin-top:24px}
+.loginCard form label{gap:9px;font-size:12px}
+.loginCard input{height:52px;padding:0 15px;font-size:14px;border-radius:3px}
+.loginCard .button{min-height:52px;font-size:12px;border-radius:2px}
+.loginCard .loginFoot{margin-top:24px;font-size:12px}
+.loginCard .formError,.loginCard .whatsappNote{margin:0;max-width:none}
+@media(max-width:600px){
+.loginPage{min-height:calc(100svh - 64px);padding:22px 14px;place-items:start center}
+.loginCard{width:100%;max-width:440px;padding:27px 21px}
+.loginCard .brandMark{width:44px;height:44px}
+.loginCard .brand b{font-size:12px}
+.loginCard .brand small{font-size:8px}
+.loginIcon{margin-top:30px}
+.loginCard h1{font-size:clamp(35px,10vw,44px)}
+.loginCard>p{margin-bottom:20px}
+#google-signin-button{margin-bottom:18px}
+.loginCard form{gap:15px}
+.loginCard input{height:50px}
+}
+@media(max-width:360px){
+.loginCard{padding:23px 16px}
+.loginCard .brand{gap:10px}
+.loginCard .brand b{font-size:11px}
+.loginCard h1{font-size:34px}
+}
+
+.loginCard .brand{display:flex;width:100%;justify-content:center;text-align:left}
+.loginIcon{margin-left:auto;margin-right:auto}
+.loginCard h1,.loginCard>p{text-align:center}
+#google-signin-button{justify-content:center}
+.loginCard .text-center{text-align:center}

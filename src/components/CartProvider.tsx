@@ -20,6 +20,7 @@ type Cart = {
   items: Record<string, { product: Item; quantity: number }>;
   add: (product: Item, quantity?: number) => void;
   set: (id: string, quantity: number) => void;
+  clear: () => void;
   count: number;
   subtotal: number;
 };
@@ -77,6 +78,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     items,
     add,
     set,
+    clear: () => setItems({}),
     count: values.reduce((sum, item) => sum + item.quantity, 0),
     subtotal: values.reduce((sum, item) => sum + item.quantity * (item.product.price || 0), 0),
   };
