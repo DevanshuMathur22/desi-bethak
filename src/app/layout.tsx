@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { CartProvider } from '@/components/CartProvider';
 import { ConditionalNavbar } from '@/components/ConditionalNavbar';
+import { ToastProvider } from '@/components/ToastProvider';
 
 export const metadata: Metadata = {
   title: 'Desi Bethak — A table set for everyone',
@@ -14,6 +15,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <body>
         <CartProvider>
+          <ToastProvider />
           <ConditionalNavbar />
           {children}
         </CartProvider>
